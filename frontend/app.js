@@ -1,28 +1,15 @@
 const express = require('express');
-const { Client } = require('pg');
 const app = express();
 
 app.get('/', async (req, res) => {
-    const client = new Client({
-        host: 'database-service', 
-        port: 5432,
-        user: 'admin',
-        password: 'supersecretpassword',
-        database: 'mydb'
-    });
-
     try {
-        await client.connect();
+        // Talk to the internal Backend API
+        const response = await fetch('http://backend-service:5000/api');
+        const data = await response.json();
         
-        await client.query('CREATE TABLE IF NOT EXISTS messages (text VARCHAR(100))');
-        await client.query("INSERT INTO messages (text) VALUES ('I am a DevOps Engineer!sss!')");
-        
-        const result = await client.query('SELECT text FROM messages ORDER BY text DESC LIMIT 1');
-        await client.end();
-
-        res.send('<h1>Tier 2 Microservice</h1><p>Database says: <strong>' + result.rows[0].text + '</strong></p>');
+        res.send('<h1>Tier 3 Microservice</h1><p>Backend says: <strong>' + data.message + '</strong></p>');
     } catch (error) {
-        res.send('<h1>Tier 2 Microservice</h1><p style="color:red;">Error connecting to Database: ' + error.message + '</p>');
+        res.send('<h1>Tier 3 Microservice</h1><p style="color:red;">Error connecting to Backend: ' + error.message + '</p>');
     }
 });
 

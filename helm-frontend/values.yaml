@@ -1,6 +1,6 @@
 replicaCount: 1
 image:
-  repository: syedaziz10/tier2-frontend
+  repository: syedaziz10/tier3-frontend
   tag: "latest"
   pullPolicy: IfNotPresent
 service:

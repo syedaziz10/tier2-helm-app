@@ -1,0 +1,10 @@
+replicaCount: 1
+image:
+  repository: syedaziz10/tier3-backend
+  tag: "latest"
+  pullPolicy: IfNotPresent
+service:
+  name: backend-service
+  type: ClusterIP
+  port: 5000
+  targetPort: 5000
