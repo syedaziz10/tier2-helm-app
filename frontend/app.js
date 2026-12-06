@@ -15,7 +15,7 @@ app.get('/', async (req, res) => {
         await client.connect();
         
         await client.query('CREATE TABLE IF NOT EXISTS messages (text VARCHAR(100))');
-        await client.query("INSERT INTO messages (text) VALUES ('Hello from the Tier 2 Frontend!')");
+        await client.query("INSERT INTO messages (text) VALUES ('I am a DevOps Engineer!sss!')");
         
         const result = await client.query('SELECT text FROM messages ORDER BY text DESC LIMIT 1');
         await client.end();
