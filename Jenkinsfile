@@ -4,6 +4,7 @@ pipeline {
     environment {
         DOCKER_USER = "syedaziz10"
         IMAGE_TAG = "${BUILD_NUMBER}"
+        KUBECONFIG = "/var/jenkins_home/.kube/jenkins-config"
     }
 
     stages {
