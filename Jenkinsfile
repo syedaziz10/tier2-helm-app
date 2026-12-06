@@ -7,6 +7,14 @@ pipeline {
     }
 
     stages {
+                
+        stage('Checkout Code') {
+            steps {
+                git 'https://github.com/syedaziz10/tier2-helm-app.git'
+            }
+        }
+        
+        
         stage('Build Frontend') {
             steps {
                 sh "docker build -t ${DOCKER_USER}/tier2-frontend:${IMAGE_TAG} -t ${DOCKER_USER}/tier2-frontend:latest ./frontend"
