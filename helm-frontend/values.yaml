@@ -1,0 +1,11 @@
+replicaCount: 1
+image:
+  repository: syedaziz10/tier2-frontend
+  tag: "latest"
+  pullPolicy: IfNotPresent
+service:
+  name: frontend-service
+  type: NodePort
+  port: 80
+  targetPort: 3000
+  nodePort: 30007

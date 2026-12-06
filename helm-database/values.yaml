@@ -1,0 +1,11 @@
+replicaCount: 1
+image:
+  repository: postgres
+  tag: "15-alpine"
+env:
+  POSTGRES_USER: "admin"
+  POSTGRES_PASSWORD: "supersecretpassword"
+  POSTGRES_DB: "mydb"
+service:
+  name: database-service
+  port: 5432
