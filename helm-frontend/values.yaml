@@ -1,4 +1,4 @@
-replicaCount: 100
+replicaCount: 1
 image:
   repository: syedaziz10/tier3-frontend
   tag: "latest"
