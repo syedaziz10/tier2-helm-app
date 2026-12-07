@@ -7,7 +7,7 @@ app.get('/', async (req, res) => {
         const response = await fetch('http://backend-service:5000/api');
         const data = await response.json();
         
-        res.send('<h1>Tier 3 Microservice</h1><p>Backend says: <strong>' + data.message + '</strong></p>');
+        res.send('<h1>Tier 3 Microservice, We just pushed a new update</h1><p>Backend says: <strong>' + data.message + '</strong></p>');
     } catch (error) {
         res.send('<h1>Tier 3 Microservice</h1><p style="color:red;">Error connecting to Backend: ' + error.message + '</p>');
     }
