@@ -40,14 +40,18 @@ pipeline {
         stage('Deploy via Helm') {
             steps {
                 script {
-                    // Deploy Database
-                    sh "helm upgrade --install my-database ./helm-database"
-                    
-                    // Deploy Backend API
-                    sh "helm upgrade --install my-backend ./helm-backend --set image.tag=${IMAGE_TAG}"
-                    
-                    // Deploy Frontend UI
-                    sh "helm upgrade --install my-frontend ./helm-frontend --set image.tag=${IMAGE_TAG}"
+                    // CHANGE 1: Wrap the deployment in withCredentials to pull from Jenkins Secrets
+                    withCredentials([string(credentialsId: 'db-password', variable: 'DB_PASS')]) {
+                        
+                        // CHANGE 2: Inject the password into the Database deployment
+                        sh "helm upgrade --install my-database ./helm-database --set env.POSTGRES_PASSWORD=${DB_PASS}"
+                        
+                        // CHANGE 3: Inject the password into the Backend deployment
+                        sh "helm upgrade --install my-backend ./helm-backend --set image.tag=${IMAGE_TAG} --set env.DB_PASSWORD=${DB_PASS}"
+                        
+                        // Frontend stays the same (it doesn't need the DB password)
+                        sh "helm upgrade --install my-frontend ./helm-frontend --set image.tag=${IMAGE_TAG}"
+                    }
                 }
             }
         }
