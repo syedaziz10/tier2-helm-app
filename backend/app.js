@@ -2,6 +2,10 @@ const express = require('express');
 const { Client } = require('pg');
 const app = express();
 
+// Middleware to parse JSON bodies from the frontend
+app.use(express.json());
+
+// GET: Fetch the latest message
 app.get('/api', async (req, res) => {
     const client = new Client({
         host: 'database-service', 
@@ -14,13 +18,37 @@ app.get('/api', async (req, res) => {
     try {
         await client.connect();
         await client.query('CREATE TABLE IF NOT EXISTS messages (text VARCHAR(100))');
-        await client.query("INSERT INTO messages (text) VALUES ('Hello from the Tier 3 Backend API!')");
-        
         const result = await client.query('SELECT text FROM messages ORDER BY text DESC LIMIT 1');
         await client.end();
 
-        // Send the data back as JSON
-        res.json({ message: result.rows[0].text });
+        res.json({ message: result.rows.length > 0 ? result.rows[0].text : "No messages yet!" });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// POST: Insert a new message
+app.post('/api', async (req, res) => {
+    const newMessage = req.body.message;
+    
+    if (!newMessage) {
+        return res.status(400).json({ error: "Message is required" });
+    }
+
+    const client = new Client({
+        host: 'database-service', 
+        port: 5432,
+        user: 'admin',
+        password: 'supersecretpassword',
+        database: 'mydb'
+    });
+
+    try {
+        await client.connect();
+        await client.query('INSERT INTO messages (text) VALUES ($1)', [newMessage]);
+        await client.end();
+        
+        res.status(201).json({ success: true, message: "Message saved!" });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
