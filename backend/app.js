@@ -11,7 +11,7 @@ app.get('/api', async (req, res) => {
         host: 'database-service', 
         port: 5432,
         user: 'admin',
-        password: 'supersecretpassword',
+        password: process.env.DB_PASSWORD,
         database: 'mydb'
     });
 
@@ -39,7 +39,7 @@ app.post('/api', async (req, res) => {
         host: 'database-service', 
         port: 5432,
         user: 'admin',
-        password: 'supersecretpassword',
+        password: process.env.DB_PASSWORD,
         database: 'mydb'
     });
 
