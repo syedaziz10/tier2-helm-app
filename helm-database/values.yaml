@@ -9,3 +9,6 @@ env:
 service:
   name: database-service
   port: 5432
+storage:
+  size: 1Gi
+  className: standard # Minikube's default storage class
