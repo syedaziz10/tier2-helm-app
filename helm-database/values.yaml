@@ -4,7 +4,7 @@ image:
   tag: "15-alpine"
 env:
   POSTGRES_USER: "admin"
-  POSTGRES_PASSWORD: "supersecretpassword"
+  POSTGRES_PASSWORD: "PLACEHOLDER"
   POSTGRES_DB: "mydb"
 service:
   name: database-service
