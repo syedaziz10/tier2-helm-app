@@ -1,6 +1,9 @@
 const express = require('express');
 const app = express();
 
+// Add this so the frontend can read JSON from your browser
+app.use(express.json());
+
 app.get('/', async (req, res) => {
     let dbMessage = "Fetching data from the database...";
     let isError = false;
@@ -90,7 +93,6 @@ app.get('/', async (req, res) => {
                 All Systems Operational
             </div>
 
-            <!-- INPUT FORM -->
             <form id="messageForm" class="input-group">
                 <input type="text" id="messageInput" placeholder="Type a new message..." required>
                 <button type="submit" class="submit-btn">Send</button>
@@ -104,21 +106,21 @@ app.get('/', async (req, res) => {
             </a>
         </div>
 
-        <!-- JAVASCRIPT TO HANDLE FORM SUBMISSION -->
         <script>
             document.getElementById('messageForm').addEventListener('submit', async (e) => {
-                e.preventDefault(); // Prevent page reload
+                e.preventDefault();
                 const message = document.getElementById('messageInput').value;
 
                 try {
-                    const response = await fetch('http://backend-service:5000/api', {
+                    // FIX: Send to local /api (the frontend server) instead of backend-service
+                    const response = await fetch('/api', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ message: message })
                     });
 
                     if (response.ok) {
-                        window.location.reload(); // Reload to show the new message
+                        window.location.reload();
                     } else {
                         alert('Failed to save message.');
                     }
@@ -132,6 +134,25 @@ app.get('/', async (req, res) => {
     `;
 
     res.send(html);
+});
+
+// FIX: Add a POST route on the Frontend server to proxy the request to the Backend
+app.post('/api', async (req, res) => {
+    try {
+        const response = await fetch('http://backend-service:5000/api', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(req.body)
+        });
+        
+        if (response.ok) {
+            res.status(201).json({ success: true });
+        } else {
+            res.status(500).json({ error: "Backend failed" });
+        }
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
 });
 
 app.listen(3000, () => console.log('Frontend running on port 3000'));
