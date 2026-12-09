@@ -10,5 +10,5 @@ service:
   targetPort: 3000
   nodePort: 30007
   ingress:
-  enabled: true
-  host: myapp.local
+    enabled: true
+    host: myapp.local
