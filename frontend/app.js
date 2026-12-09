@@ -80,7 +80,7 @@ app.get('/', async (req, res) => {
     </head>
     <body>
         <div class="dashboard-container">
-            <h1>Tier 3 Microservice</h1>
+            <h1>Tier 3 Microservices</h1>
             <p class="subtitle">Frontend UI &rarr; Backend API &rarr; PostgreSQL Database</p>
 
             <div class="message-box">
