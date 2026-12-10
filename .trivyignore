@@ -1,0 +1,2 @@
+# This CVE is a Windows-specific command injection. Our containers run on Linux.
+CVE-2026-137199
