@@ -24,9 +24,9 @@ pipeline {
 
         stage('Security Scan (Trivy)') {
             steps {
-                // Added --timeout 20m to prevent slow internet from crashing the build
-                sh "trivy image --timeout 20m --exit-code 1 --severity CRITICAL ${DOCKER_USER}/tier3-backend:${IMAGE_TAG}"
-                sh "trivy image --timeout 20m --exit-code 1 --severity CRITICAL ${DOCKER_USER}/tier3-frontend:${IMAGE_TAG}"
+                // Added --ignorefile to bypass the Windows-specific false positive
+                sh "trivy image --timeout 20m --ignorefile .trivyignore --exit-code 1 --severity CRITICAL ${DOCKER_USER}/tier3-backend:${IMAGE_TAG}"
+                sh "trivy image --timeout 20m --ignorefile .trivyignore --exit-code 1 --severity CRITICAL ${DOCKER_USER}/tier3-frontend:${IMAGE_TAG}"
             }
         }
 
@@ -46,6 +46,7 @@ pipeline {
         stage('Deploy via Helm') {
             steps {
                 script {
+                    // Pulls the DB password securely from Jenkins Credentials
                     withCredentials([string(credentialsId: 'db-password', variable: 'DB_PASS')]) {
                         // Deploy Database with injected secret
                         sh "helm upgrade --install my-database ./helm-database --set env.POSTGRES_PASSWORD=${DB_PASS}"
@@ -61,8 +62,3 @@ pipeline {
         }
     }
 }
-
-
-
-
-
