@@ -3,8 +3,8 @@ pipeline {
 
     environment {
         DOCKER_USER = "syedaziz10"
-        // NEW: We use the first 7 characters of the Git commit hash as the tag!
-        IMAGE_TAG = "${GIT_COMMIT.take(7)}" 
+        // Uses the first 7 characters of the Git commit hash for immutable tagging
+        IMAGE_TAG = "${GIT_COMMIT.take(7)}"
         KUBECONFIG = "/var/jenkins_home/.kube/jenkins-config"
     }
 
@@ -22,11 +22,11 @@ pipeline {
             }
         }
 
-        // NEW STAGE: Scan for vulnerabilities
         stage('Security Scan (Trivy)') {
             steps {
-                sh "trivy image --exit-code 1 --severity CRITICAL ${DOCKER_USER}/tier3-backend:${IMAGE_TAG}"
-                sh "trivy image --exit-code 1 --severity CRITICAL ${DOCKER_USER}/tier3-frontend:${IMAGE_TAG}"
+                // Added --timeout 20m to prevent slow internet from crashing the build
+                sh "trivy image --timeout 20m --exit-code 1 --severity CRITICAL ${DOCKER_USER}/tier3-backend:${IMAGE_TAG}"
+                sh "trivy image --timeout 20m --exit-code 1 --severity CRITICAL ${DOCKER_USER}/tier3-frontend:${IMAGE_TAG}"
             }
         }
 
@@ -47,8 +47,13 @@ pipeline {
             steps {
                 script {
                     withCredentials([string(credentialsId: 'db-password', variable: 'DB_PASS')]) {
+                        // Deploy Database with injected secret
                         sh "helm upgrade --install my-database ./helm-database --set env.POSTGRES_PASSWORD=${DB_PASS}"
+                        
+                        // Deploy Backend with image tag and injected secret
                         sh "helm upgrade --install my-backend ./helm-backend --set image.tag=${IMAGE_TAG} --set env.DB_PASSWORD=${DB_PASS}"
+                        
+                        // Deploy Frontend with image tag
                         sh "helm upgrade --install my-frontend ./helm-frontend --set image.tag=${IMAGE_TAG}"
                     }
                 }
@@ -56,3 +61,8 @@ pipeline {
         }
     }
 }
+
+
+
+
+
