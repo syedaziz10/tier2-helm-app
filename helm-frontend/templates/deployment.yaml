@@ -12,6 +12,9 @@ spec:
       labels:
         app: {{ .Release.Name }}-frontend
     spec:
+      # CHANGED: Added the pull secret we created
+      imagePullSecrets:
+      - name: nexus-registry-creds
       containers:
       - name: frontend
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
