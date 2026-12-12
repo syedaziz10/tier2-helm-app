@@ -5,7 +5,7 @@ pipeline {
         DOCKER_USER = "syedaziz10"
         // Uses the first 7 characters of the Git commit hash for immutable tagging
         IMAGE_TAG = "${GIT_COMMIT.take(7)}"
-        KUBECONFIG = "/var/jenkins_home/.kube/jenkins-config"
+        KUBECONFIG = "/var/jenkins_home/.kube/jenkins-token-config"
     }
 
     stages {
