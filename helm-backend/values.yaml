@@ -1,6 +1,7 @@
 replicaCount: 1
 image:
-  repository: syedaziz10/tier3-backend
+  # CHANGED: Pointing to Nexus via Minikube's internal host
+  repository: host.minikube.internal:8082/tier3-backend
   tag: "latest"
   pullPolicy: IfNotPresent
 service:
@@ -8,3 +9,5 @@ service:
   type: ClusterIP
   port: 5000
   targetPort: 5000
+env:
+  DB_PASSWORD: "placeholder"
