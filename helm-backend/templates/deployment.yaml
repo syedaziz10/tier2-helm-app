@@ -12,6 +12,9 @@ spec:
       labels:
         app: {{ .Release.Name }}-backend
     spec:
+      # CHANGED: Added the pull secret we created
+      imagePullSecrets:
+      - name: nexus-registry-creds
       containers:
       - name: backend
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -20,7 +23,4 @@ spec:
         - containerPort: {{ .Values.service.targetPort }}
         env:
         - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: database-secret
-              key: postgres-password
+          value: {{ .Values.env.DB_PASSWORD | quote }}
