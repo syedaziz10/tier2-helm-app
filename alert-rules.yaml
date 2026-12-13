@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: custom-app-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+  - name: tier3-app-rules
+    rules:
+    - alert: FrontendPodDown
+      expr: kube_deployment_status_replicas_available{deployment="my-frontend-frontend"} == 0
+      for: 30s
+      labels:
+        severity: critical
+      annotations:
+        summary: "Frontend App is Down"
+        description: "The my-frontend-frontend deployment has 0 available replicas."
