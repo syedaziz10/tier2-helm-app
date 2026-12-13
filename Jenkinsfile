@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     environment {
-        // CHANGED: Pointing to the Nexus repo
         DOCKER_USER = "host.docker.internal:8082"
         IMAGE_TAG = "${GIT_COMMIT.take(7)}"
         KUBECONFIG = "/var/jenkins_home/.kube/jenkins-token-config"
@@ -15,6 +14,21 @@ pipeline {
             }
         }
         
+        // NEW STAGE: Static Application Security Testing (SAST)
+        stage('SonarQube Analysis') {
+            steps {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh """
+                        sonar-scanner \
+                        -Dsonar.projectKey=tier3-app \
+                        -Dsonar.sources=./frontend,./backend \
+                        -Dsonar.host.url=http://host.docker.internal:9000 \
+                        -Dsonar.login=\${SONAR_TOKEN}
+                    """
+                }
+            }
+        }
+
         stage('Build Images') {
             steps {
                 sh "docker build -t ${DOCKER_USER}/tier3-frontend:${IMAGE_TAG} ./frontend"
@@ -29,7 +43,6 @@ pipeline {
             }
         }
 
-        // CHANGED: Now pushing to Nexus instead of Docker Hub
         stage('Push Images to Nexus') {
             steps {
                 script {
