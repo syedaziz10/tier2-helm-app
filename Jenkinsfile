@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     environment {
+        // Using Nexus for pushing from Jenkins
         DOCKER_USER = "host.docker.internal:8082"
         IMAGE_TAG = "${GIT_COMMIT.take(7)}"
         KUBECONFIG = "/var/jenkins_home/.kube/jenkins-token-config"
@@ -14,7 +15,6 @@ pipeline {
             }
         }
         
-        // NEW STAGE: Static Application Security Testing (SAST)
         stage('SonarQube Analysis') {
             steps {
                 withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
@@ -56,15 +56,28 @@ pipeline {
             }
         }
 
-        stage('Deploy via Helm') {
+        stage('Deploy App via Helm') {
             steps {
                 script {
                     withCredentials([string(credentialsId: 'db-password', variable: 'DB_PASS')]) {
                         sh "helm upgrade --install my-database ./helm-database --set env.POSTGRES_PASSWORD=${DB_PASS}"
-                        
                         sh "helm upgrade --install my-backend ./helm-backend --set image.tag=${IMAGE_TAG} --set env.DB_PASSWORD=${DB_PASS}"
-                        
                         sh "helm upgrade --install my-frontend ./helm-frontend --set image.tag=${IMAGE_TAG}"
+                    }
+                }
+            }
+        }
+
+        stage('Deploy Monitoring & Alerts') {
+            steps {
+                script {
+                    // 1. Apply the Prometheus Alert Rule
+                    sh "kubectl apply -f alert-rules.yaml"
+
+                    // 2. Inject Webhook Secret and Upgrade Alertmanager config
+                    withCredentials([string(credentialsId: 'alertmanager-webhook-url', variable: 'WEBHOOK_URL')]) {
+                        sh "sed -i 's|PASTE_YOUR_WEBHOOK_URL_HERE|${WEBHOOK_URL}|g' alertmanager-config.yaml"
+                        sh "helm upgrade --install monitoring prometheus-community/kube-prometheus-stack -n monitoring -f alertmanager-config.yaml"
                     }
                 }
             }
