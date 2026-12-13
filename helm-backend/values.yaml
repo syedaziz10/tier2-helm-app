@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
-  # CHANGED: Pointing to Nexus via Minikube's internal host
-  repository: host.minikube.internal:8082/tier3-backend
+  repository: 192.168.49.1:8082/tier3-backend
   tag: "latest"
   pullPolicy: IfNotPresent
 service:
