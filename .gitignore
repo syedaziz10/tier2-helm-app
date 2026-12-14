@@ -1,0 +1,8 @@
+# Local test files that may contain secrets
+alertmanager-clean.yaml
+alertmanager-config-local.yaml
+*.local.yaml
+
+# OS files
+.DS_Store
+Thumbs.db
