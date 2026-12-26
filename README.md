@@ -17,6 +17,21 @@ helm upgrade --install database ./helm-database
 helm upgrade --install backend ./helm-backend
 helm upgrade --install frontend ./helm-frontend
 kubectl get pods,svc
+
+
+## Architecture diagram
+
+```mermaid
+flowchart TB
+    U[User] --> FE[Frontend chart]
+    FE --> BE[Backend chart]
+    BE --> DB[(Database chart)]
+    J[Jenkins] --> T[Trivy scan]
+    T --> FE
+    T --> BE
+    FE --> P[Prometheus alerts]
+    P --> AM[Alertmanager]
+```
 ```
 
 Environment-specific values belong in per-environment values files passed with `-f`, not edited into the charts.
